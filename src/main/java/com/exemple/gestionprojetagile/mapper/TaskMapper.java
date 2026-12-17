@@ -1,4 +1,3 @@
-
 package com.exemple.gestionprojetagile.mapper;
 
 import com.exemple.gestionprojetagile.entity.Task;
@@ -10,68 +9,47 @@ import com.exemple.gestionprojetagile.dto.Task.TaskRequestDTO;
 import com.exemple.gestionprojetagile.dto.Task.TaskUpdateDTO;
 import com.exemple.gestionprojetagile.dto.Task.TaskResponseDTO;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
-@Component
-public class TaskMapper {
+@Mapper(componentModel = "spring")
+public interface TaskMapper {
 
     // Convertir RequestDTO en entité
-    public Task toEntity(
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "titre", source = "dto.titre")
+    @Mapping(target = "description", source = "dto.description")
+    @Mapping(target = "statut", source = "dto.statut")
+    @Mapping(target = "userStory", source = "userStory")
+    @Mapping(target = "sprintBacklog", source = "sprintBacklog")
+    @Mapping(target = "developpeur", source = "developpeur")
+    Task toEntity(
             TaskRequestDTO dto,
             UserStory userStory,
             SprintBacklog sprintBacklog,
-            Utilisateur developpeur) {
-
-        Task task = new Task();
-
-        task.setTitre(dto.getTitre());
-        task.setDescription(dto.getDescription());
-        task.setStatut(dto.getStatut());
-        task.setUserStory(userStory);
-        task.setSprintBacklog(sprintBacklog);
-        task.setDeveloppeur(developpeur);
-
-        return task;
-    }
+            Utilisateur developpeur
+    );
 
     // Modifier une entité avec UpdateDTO
-    public void updateEntity(
-            Task task,
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "titre", source = "dto.titre")
+    @Mapping(target = "description", source = "dto.description")
+    @Mapping(target = "statut", source = "dto.statut")
+    @Mapping(target = "userStory", source = "userStory")
+    @Mapping(target = "sprintBacklog", source = "sprintBacklog")
+    @Mapping(target = "developpeur", source = "developpeur")
+    void updateEntity(
+            @MappingTarget Task task,
             TaskUpdateDTO dto,
             UserStory userStory,
             SprintBacklog sprintBacklog,
-            Utilisateur developpeur) {
-
-        task.setTitre(dto.getTitre());
-        task.setDescription(dto.getDescription());
-        task.setStatut(dto.getStatut());
-        task.setUserStory(userStory);
-        task.setSprintBacklog(sprintBacklog);
-        task.setDeveloppeur(developpeur);
-    }
+            Utilisateur developpeur
+    );
 
     // Convertir une entité en ResponseDTO
-    public TaskResponseDTO toResponseDTO(Task task) {
-
-        TaskResponseDTO dto = new TaskResponseDTO();
-
-        dto.setId(task.getId());
-        dto.setTitre(task.getTitre());
-        dto.setDescription(task.getDescription());
-        dto.setStatut(task.getStatut());
-
-        if (task.getUserStory() != null) {
-            dto.setUserStoryId(task.getUserStory().getId());
-        }
-
-        if (task.getSprintBacklog() != null) {
-            dto.setSprintBacklogId(task.getSprintBacklog().getId());
-        }
-
-        if (task.getDeveloppeur() != null) {
-            dto.setDeveloppeurId(task.getDeveloppeur().getId());
-        }
-
-        return dto;
-    }
+    @Mapping(target = "userStoryId", source = "userStory.id")
+    @Mapping(target = "sprintBacklogId", source = "sprintBacklog.id")
+    @Mapping(target = "developpeurId", source = "developpeur.id")
+    TaskResponseDTO toResponseDTO(Task task);
 }

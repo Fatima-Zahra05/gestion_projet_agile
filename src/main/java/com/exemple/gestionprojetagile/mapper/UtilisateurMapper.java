@@ -1,4 +1,3 @@
-
 package com.exemple.gestionprojetagile.mapper;
 
 import com.exemple.gestionprojetagile.entity.Utilisateur;
@@ -8,45 +7,41 @@ import com.exemple.gestionprojetagile.dto.Utilisateur.UtilisateurRequestDTO;
 import com.exemple.gestionprojetagile.dto.Utilisateur.UtilisateurUpdateDTO;
 import com.exemple.gestionprojetagile.dto.Utilisateur.UtilisateurResponseDTO;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
-@Component
-public class UtilisateurMapper {
+@Mapper(componentModel = "spring")
+public interface UtilisateurMapper {
 
     // Convertir RequestDTO en entité Utilisateur
-    public Utilisateur toEntity(UtilisateurRequestDTO dto) {
-
-        Utilisateur utilisateur = new Utilisateur();
-
-        utilisateur.setNom(dto.getNom());
-        utilisateur.setPrenom(dto.getPrenom());
-        utilisateur.setEmail(dto.getEmail());
-        utilisateur.setMotDePasse(dto.getMotDePasse());
-        utilisateur.setRole(Role.valueOf(dto.getRole()));
-
-        return utilisateur;
-    }
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "projets", ignore = true)
+    @Mapping(target = "sprintBacklogs", ignore = true)
+    @Mapping(target = "tasks", ignore = true)
+    Utilisateur toEntity(UtilisateurRequestDTO dto);
 
     // Modifier une entité Utilisateur avec UpdateDTO
-    public void updateEntity(Utilisateur utilisateur, UtilisateurUpdateDTO dto) {
-
-        utilisateur.setNom(dto.getNom());
-        utilisateur.setPrenom(dto.getPrenom());
-        utilisateur.setEmail(dto.getEmail());
-        utilisateur.setRole(Role.valueOf(dto.getRole()));
-    }
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "motDePasse", ignore = true)
+    @Mapping(target = "projets", ignore = true)
+    @Mapping(target = "sprintBacklogs", ignore = true)
+    @Mapping(target = "tasks", ignore = true)
+    void updateEntity(
+            @MappingTarget Utilisateur utilisateur,
+            UtilisateurUpdateDTO dto
+    );
 
     // Convertir une entité Utilisateur en ResponseDTO
-    public UtilisateurResponseDTO toResponseDTO(Utilisateur utilisateur) {
+    UtilisateurResponseDTO toResponseDTO(Utilisateur utilisateur);
 
-        UtilisateurResponseDTO dto = new UtilisateurResponseDTO();
+    // Convertir String en Role
+    default Role map(String role) {
+        return role == null ? null : Role.valueOf(role);
+    }
 
-        dto.setId(utilisateur.getId());
-        dto.setNom(utilisateur.getNom());
-        dto.setPrenom(utilisateur.getPrenom());
-        dto.setEmail(utilisateur.getEmail());
-        dto.setRole(utilisateur.getRole().name());
-
-        return dto;
+    // Convertir Role en String
+    default String map(Role role) {
+        return role == null ? null : role.name();
     }
 }

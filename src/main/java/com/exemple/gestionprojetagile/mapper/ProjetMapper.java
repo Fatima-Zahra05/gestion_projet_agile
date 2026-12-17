@@ -5,31 +5,18 @@ import com.exemple.gestionprojetagile.dto.Projet.ProjetRequestDTO;
 import com.exemple.gestionprojetagile.dto.Projet.ProjetResponseDTO;
 import com.exemple.gestionprojetagile.entity.Projet;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
-@Component
-public class ProjetMapper {
+@Mapper(componentModel = "spring")
+public interface ProjetMapper {
 
+    // Convertir une entité Projet en ProjetResponseDTO
+    ProjetResponseDTO toResponseDTO(Projet projet);
 
-    public ProjetResponseDTO toResponseDTO(Projet projet) {
-
-        ProjetResponseDTO dto = new ProjetResponseDTO();
-
-        dto.setId(projet.getId());
-        dto.setNom(projet.getNom());
-        dto.setDescription(projet.getDescription());
-
-        return dto;
-    }
-
-
-    public Projet toEntity(ProjetRequestDTO dto) {
-
-        Projet projet = new Projet();
-
-        projet.setNom(dto.getNom());
-        projet.setDescription(dto.getDescription());
-
-        return projet;
-    }
+    // Convertir un ProjetRequestDTO en entité Projet
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "utilisateurs", ignore = true)
+    @Mapping(target = "productBacklog", ignore = true)
+    Projet toEntity(ProjetRequestDTO dto);
 }

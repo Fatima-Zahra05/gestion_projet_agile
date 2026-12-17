@@ -1,4 +1,3 @@
-
 package com.exemple.gestionprojetagile.mapper;
 
 import com.exemple.gestionprojetagile.entity.SprintBacklog;
@@ -8,49 +7,35 @@ import com.exemple.gestionprojetagile.dto.SprintBacklog.SprintBacklogRequestDTO;
 import com.exemple.gestionprojetagile.dto.SprintBacklog.SprintBacklogUpdateDTO;
 import com.exemple.gestionprojetagile.dto.SprintBacklog.SprintBacklogResponseDTO;
 
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 
-@Component
-public class SprintBacklogMapper {
+@Mapper(componentModel = "spring")
+public interface SprintBacklogMapper {
 
     // Convertir RequestDTO en entité
-    public SprintBacklog toEntity(
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "nom", source = "dto.nom")
+    @Mapping(target = "scrumMaster", source = "scrumMaster")
+    @Mapping(target = "userStories", ignore = true)
+    SprintBacklog toEntity(
             SprintBacklogRequestDTO dto,
-            Utilisateur scrumMaster) {
-
-        SprintBacklog sprintBacklog = new SprintBacklog();
-
-        sprintBacklog.setNom(dto.getNom());
-        sprintBacklog.setScrumMaster(scrumMaster);
-
-        return sprintBacklog;
-    }
+            Utilisateur scrumMaster
+    );
 
     // Modifier une entité avec UpdateDTO
-    public void updateEntity(
-            SprintBacklog sprintBacklog,
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "nom", source = "dto.nom")
+    @Mapping(target = "scrumMaster", source = "scrumMaster")
+    @Mapping(target = "userStories", ignore = true)
+    void updateEntity(
+            @MappingTarget SprintBacklog sprintBacklog,
             SprintBacklogUpdateDTO dto,
-            Utilisateur scrumMaster) {
-
-        sprintBacklog.setNom(dto.getNom());
-        sprintBacklog.setScrumMaster(scrumMaster);
-    }
+            Utilisateur scrumMaster
+    );
 
     // Convertir une entité en ResponseDTO
-    public SprintBacklogResponseDTO toResponseDTO(
-            SprintBacklog sprintBacklog) {
-
-        SprintBacklogResponseDTO dto = new SprintBacklogResponseDTO();
-
-        dto.setId(sprintBacklog.getId());
-        dto.setNom(sprintBacklog.getNom());
-
-        if (sprintBacklog.getScrumMaster() != null) {
-            dto.setScrumMasterId(
-                    sprintBacklog.getScrumMaster().getId()
-            );
-        }
-
-        return dto;
-    }
+    @Mapping(target = "scrumMasterId", source = "scrumMaster.id")
+    SprintBacklogResponseDTO toResponseDTO(SprintBacklog sprintBacklog);
 }
